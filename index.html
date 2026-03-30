@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MetaCall Dashboard</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white p-6">
+
+  <h1 class="text-3xl font-bold mb-6">MetaCall Dashboard 🚀</h1>
+
+  <div class="flex gap-4 mb-6">
+    <button onclick="fetchFunctions()" class="bg-blue-500 px-4 py-2 rounded">
+      Refresh
+    </button>
+
+    <button onclick="deployExample()" class="bg-green-500 px-4 py-2 rounded">
+      Deploy Example
+    </button>
+  </div>
+
+  <div id="output" class="bg-gray-800 p-4 rounded">
+    Loading...
+  </div>
+
+  <script>
+    async function fetchFunctions() {
+      const res = await fetch("http://localhost:9000/api/inspect");
+      const data = await res.json();
+
+      const output = document.getElementById("output");
+
+      if (data.length === 0) {
+        output.innerHTML = "No functions deployed ❌";
+      } else {
+        output.innerHTML = data.map(f => `<p>${f.name}</p>`).join("");
+      }
+    }
+
+    async function deployExample() {
+      await fetch("http://localhost:9000/api/deploy/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ id: "metacall-examples" })
+      });
+
+      fetchFunctions();
+    }
+
+    fetchFunctions();
+  </script>
+
+</body>
+</html>
